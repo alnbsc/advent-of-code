@@ -5,7 +5,9 @@
 - L - rotate left (towards lower number), R - rotate right (towards highers numbers)
 - distance value - how many clicks should rotate in that direction
 - dial starts at 50
-- actual password - number of time dial points at 0 in a whole sequence 
+- actual password - number of time dial points at 0 in a whole sequence
+== Part Two ==
+- password method 0x434C49434B - count any click causes dail to point at zero during rotation
 */
 
 #include <stdio.h>
@@ -23,21 +25,41 @@ typedef struct DirectionDistance {
     int distance; // 1 - 99
 } DirectionDistance;
 
-void count_zero_encounters() {
-    if(current == 0) {
-        zero_counter++;
-    }
-}
+/*
+0 -> N
+N -> 0
+N -> 0 -> N
+N -> 0 -> N -> 0 ...
+*/
 
 int to_left(int distance) {
-    current = (current - distance + max) % max;
-    return current; 
+    int hits = 0;
+    if (distance > 0) {
+        int first_t = current % max;
+        if (first_t == 0) first_t = max;
+        if (first_t <= distance) {
+            hits = 1 + (distance - first_t) / max;
+        }
+    }
+    zero_counter += hits;
+    current = (current - (distance % max) + max) % max;
+    return current;
 }
 
 int to_right(int distance) {
+    int hits = 0;
+    if (distance > 0) {
+        int first_t = (max - current) % max;
+        if (first_t == 0) first_t = max;
+        if (first_t <= distance) {
+            hits = 1 + (distance - first_t) / max;
+        }
+    }
+    zero_counter += hits;
     current = (current + distance) % max;
     return current;
 }
+
 
 DirectionDistance parse_direction_and_distance_from_rotation(char rotation[]) {
     DirectionDistance result;
@@ -73,7 +95,6 @@ int main() {
             return 1;
         }
         printf("\t Position: %d\n", position);
-        count_zero_encounters();
     }
     printf("Password: %d\n", zero_counter);
     fclose(fileptr);
